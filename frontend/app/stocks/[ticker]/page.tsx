@@ -76,8 +76,8 @@ export default function StockPage() {
         setAIResponse(null)
 
         const [res, summ] = await Promise.all([
-          fetch(`http://127.0.0.1:8000/api/devstockInfo/${ticker}`),
-          fetch(`http://127.0.0.1:8000/api/aiResponse/${ticker}`),
+          fetch(`http://129.146.36.195:8000/api/devstockInfo/${ticker}`),
+          fetch(`http://129.146.36.195:8000/api/aiResponse/${ticker}`),
         ])
 
         if (!res.ok) throw new Error(`Stock request failed: ${res.status}`)

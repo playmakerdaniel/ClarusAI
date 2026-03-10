@@ -7,7 +7,7 @@ export default function Home() {
   const [message, setMessage] = useState('Loading...')
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/api/hello/')
+    fetch('http://129.146.36.195:8000/api/hello/')
       .then(res => res.json())
       .then(data => setMessage(data.message))
   }, [])

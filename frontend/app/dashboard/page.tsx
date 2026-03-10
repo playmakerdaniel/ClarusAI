@@ -30,7 +30,7 @@ export default function Dashboard() {
       const payload = JSON.parse(atob(access.split('.')[1]))
       const userId = payload.user_id
 
-      fetch(`http://127.0.0.1:8000/api/users/${userId}/`, {
+      fetch(`http://129.146.36.195:8000/api/users/${userId}/`, {
         headers: { Authorization: `Bearer ${access}` },
       })
         .then((r) => (r.ok ? r.json() : null))
