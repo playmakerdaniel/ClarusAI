@@ -15,7 +15,7 @@ export default function SignUpRoute() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const res = await fetch("http://129.146.36.195:8000/api/users/register/", {
+    const res = await fetch("https://129.146.36.195.sslip.io/api/users/register/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

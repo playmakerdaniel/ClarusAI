@@ -32,8 +32,9 @@ SECRET_KEY = 'django-insecure-y7+ano_$^=c*b4pe-egojs+f*v-%=#1yl9-vmzwphk$$tz%f75
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["129.146.36.195"]
+ALLOWED_HOSTS = ["129.146.36.195", "localhost", "127.0.0.1", "129.146.36.195.sslip.io"]
 
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
 

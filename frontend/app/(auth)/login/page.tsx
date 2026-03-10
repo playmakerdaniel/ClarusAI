@@ -12,7 +12,7 @@ export default function LoginRoute() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const res = await fetch("http://129.146.36.195:8000/api/users/login/", {
+    const res = await fetch("https://129.146.36.195.sslip.io/api/users/login/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

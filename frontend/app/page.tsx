@@ -7,7 +7,7 @@ export default function Home() {
   const [message, setMessage] = useState('Loading...')
 
   useEffect(() => {
-    fetch('http://129.146.36.195:8000/api/hello/')
+    fetch('https://129.146.36.195.sslip.io/api/hello/')
       .then(res => res.json())
       .then(data => setMessage(data.message))
   }, [])
