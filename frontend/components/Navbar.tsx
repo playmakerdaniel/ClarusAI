@@ -1,49 +1,88 @@
-import Link from "next/link";
-import React from 'react';
+'use client'
 
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
 const Navbar = () => {
-    return (
-        <nav className='fixed yop-0 w-full flex items-center 
-        justify-around py-5 px-24 border-b border-grey-700 bg-black'>
+  const pathname = usePathname()
+  const router = useRouter()
+  const [email, setEmail] = useState<string | null>(null)
 
-            <Link href= '/' className= 'btn btn-primary transition duration-300 hover:scale-110'>
-            Clarus AI
-            </Link>
+  const isAuthPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/stocks')
 
-            <ul className="flex gap-10 text-lg">
-                <Link href='/stocks' 
-                className=" text-gray-300 hover:text-white transition-colors"
-                >
-                    Stocks
-                </Link>
+  useEffect(() => {
+    if (!isAuthPage) return
+    try {
+      const access = localStorage.getItem('access')
+      if (!access) return
+      const payload = JSON.parse(atob(access.split('.')[1]))
+      setEmail(payload.email ?? null)
+    } catch {}
+  }, [isAuthPage])
 
-                <Link href={'/search'}
-                className=" text-gray-300 hover:text-white transition-colors"
-                >
-                    Search
-                </Link>
-                
-                <Link href='/contact' 
-                className=" text-gray-300 hover:text-white transition-colors"
-                >
-                    Placeholder
-                </Link>
+  const handleLogout = () => {
+    localStorage.removeItem('access')
+    localStorage.removeItem('refresh')
+    router.push('/login')
+  }
 
-                <Link href='/about' 
-                className=" text-gray-300 hover:text-white transition-colors"
-                >
-                    About
-                </Link>
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+        .font-display { font-family: 'DM Serif Display', serif; }
+        .font-body { font-family: 'DM Sans', sans-serif; }
+      `}</style>
 
-                <Link href='/login'
-                className=" text-gray-300 hover:text-white transition-colors"
-                >
-                    Login
-                </Link>
-            </ul>
-        </nav>
-    )
+      <nav className="font-body fixed top-0 w-full z-50 flex items-center justify-between px-6 md:px-12 py-4 border-b border-gray-900 bg-black/90 backdrop-blur-sm">
+        {/* Logo */}
+        <Link href="/" className="font-display text-xl text-white tracking-tight hover:opacity-80 transition-opacity">
+          Clarus<span className="text-green-400 italic">AI</span>
+        </Link>
+
+        {/* Nav links */}
+        {isAuthPage ? (
+          // Dashboard / stock pages: show email + logout
+          <div className="flex items-center gap-4 pr-2">
+            {email && (
+              <span className="text-gray-500 text-sm hidden sm:block">{email}</span>
+            )}
+            <button
+              onClick={handleLogout}
+              className="text-sm text-gray-500 hover:text-white border border-gray-800 hover:border-gray-600 rounded-lg px-3 py-1.5 transition-colors"
+            >
+              Logout
+            </button>
+          </div>
+        ) : (
+          // Public pages: show About / Login / Sign up
+          <ul className="flex items-center gap-6">
+            <li>
+              <Link href="/about" className="text-sm text-gray-400 hover:text-white transition-colors">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link href="/login" className="text-sm text-gray-400 hover:text-white transition-colors">
+                Login
+              </Link>
+            </li>
+            <li>
+              <Link href="/signup">
+                <button className="text-sm bg-white text-black rounded-lg px-4 py-2 font-medium hover:bg-gray-100 transition-colors">
+                  Sign up
+                </button>
+              </Link>
+            </li>
+          </ul>
+        )}
+      </nav>
+
+      {/* Spacer so page content doesn't hide under fixed nav */}
+      <div className="h-[65px]" />
+    </>
+  )
 }
 
 export default Navbar

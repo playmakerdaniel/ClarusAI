@@ -14,7 +14,8 @@ from .models import Stock
 from api.serializers import StockSerializer, UserSerializer, UserCreateSerializer, UserUpdateSerializer, EmailTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-
+from rest_framework.permissions import IsAuthenticated
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
     username_field = "email"
@@ -387,7 +388,12 @@ def register_user(request):
 
 
 @api_view(["GET"])
+@authentication_classes([JWTAuthentication])
+@permission_classes([IsAuthenticated])
 def get_user(request, user_id):
+    if str(request.user.id) != str(user_id):
+        return Response({"detail": "Forbidden"}, status=403)
+
     try:
         user = get_user_by_id(user_id)
     except ObjectDoesNotExist:
