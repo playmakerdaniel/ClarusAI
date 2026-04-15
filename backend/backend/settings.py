@@ -76,6 +76,7 @@ MIDDLEWARE = [
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",  # Next.js dev server
+    "https://clarusai.vercel.app",
 ]
 
 ROOT_URLCONF = 'backend.urls'
