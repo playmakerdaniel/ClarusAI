@@ -30,7 +30,6 @@ const Navbar = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
         .font-display { font-family: 'DM Serif Display', serif; }
         .font-body { font-family: 'DM Sans', sans-serif; }
       `}</style>
