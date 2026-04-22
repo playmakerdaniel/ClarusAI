@@ -14,36 +14,35 @@ type User = {
 const WATCHLIST_SYMBOLS = ['AAPL', 'MSFT', 'GOOGL', 'NVDA', 'AMZN']
 
 const MARKET = [
-  { label: 'S&P 500', val: '5,234', chg: '+0.84%', up: true  },
+  { label: 'S&P 500', val: '5,234',  chg: '+0.84%', up: true  },
   { label: 'NASDAQ',  val: '16,340', chg: '+1.12%', up: true  },
   { label: 'DOW',     val: '38,790', chg: '−0.21%', up: false },
   { label: 'VIX',     val: '14.32',  chg: '−1.05%', up: null  },
 ]
+
+function greeting() {
+  const h = new Date().getHours()
+  if (h < 12) return 'Good morning'
+  if (h < 17) return 'Good afternoon'
+  return 'Good evening'
+}
 
 export default function Dashboard() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [loadingUser, setLoadingUser] = useState(true)
 
-  // Auth guard + fetch user info
   useEffect(() => {
     const access = localStorage.getItem('access')
-    if (!access) {
-      router.push('/login')
-      return
-    }
+    if (!access) { router.push('/login'); return }
 
     try {
       const payload = JSON.parse(atob(access.split('.')[1]))
-      const userId = payload.user_id
-
-      fetch(`https://129.146.36.195.sslip.io/api/users/${userId}/`, {
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/${payload.user_id}/`, {
         headers: { Authorization: `Bearer ${access}` },
       })
         .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data) setUser(data)
-        })
+        .then((data) => { if (data) setUser(data) })
         .catch(() => {})
         .finally(() => setLoadingUser(false))
     } catch {
@@ -51,122 +50,214 @@ export default function Dashboard() {
     }
   }, [router])
 
-  const greeting = () => {
-    const h = new Date().getHours()
-    if (h < 12) return 'Good morning'
-    if (h < 17) return 'Good afternoon'
-    return 'Good evening'
-  }
-
   if (loadingUser) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-gray-500 text-sm tracking-widest uppercase animate-pulse">
+      <div style={{ minHeight: '100vh', background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span className="font-mono-custom" style={{ color: '#333', fontSize: '12px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>
           Loading…
-        </div>
+        </span>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      {/* Nav is handled globally by Navbar.tsx */}
+    <>
+      <style>{`
+        body { font-family: 'DM Sans', sans-serif; background: #000; }
+        .font-display { font-family: 'DM Serif Display', serif; }
+        .font-mono-custom { font-family: 'DM Mono', monospace; }
 
-      <main className="max-w-5xl mx-auto px-4 py-10 space-y-10">
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.5s ease forwards; }
+        .d1 { animation-delay: 0.05s; opacity: 0; }
+        .d2 { animation-delay: 0.12s; opacity: 0; }
+        .d3 { animation-delay: 0.19s; opacity: 0; }
+        .d4 { animation-delay: 0.26s; opacity: 0; }
+        .d5 { animation-delay: 0.33s; opacity: 0; }
+        .d6 { animation-delay: 0.40s; opacity: 0; }
 
-        {/* Greeting */}
-        <div>
-          <p className="text-gray-500 text-sm mb-1">
-            {greeting()},{' '}
-            <span className="text-white">{user?.name ?? 'Investor'}</span>
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight">Your Dashboard</h1>
-        </div>
+        .grid-bg {
+          position: fixed; inset: 0;
+          background-image:
+            linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+          background-size: 60px 60px;
+          pointer-events: none; z-index: 0;
+        }
+        .glow {
+          position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+          width: 700px; height: 700px;
+          background: radial-gradient(circle, rgba(74,222,128,0.04) 0%, transparent 70%);
+          pointer-events: none; z-index: 0;
+        }
 
-        {/* Market Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {MARKET.map((m) => (
-            <div
-              key={m.label}
-              className="border border-gray-800 rounded-xl bg-white/[0.02] p-3"
-            >
-              <div className="font-mono text-gray-600 text-[10px] uppercase tracking-widest mb-1.5">
-                {m.label}
+        .card {
+          border: 1px solid #1a1a1a;
+          border-radius: 16px;
+          background: rgba(255,255,255,0.02);
+        }
+        .card-hover {
+          transition: background 0.2s, border-color 0.2s;
+        }
+        .card-hover:hover {
+          background: rgba(255,255,255,0.05);
+          border-color: #2a2a2a;
+        }
+
+        .label {
+          font-family: 'DM Mono', monospace;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #444;
+        }
+
+        .market-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 12px;
+        }
+        @media (max-width: 640px) {
+          .market-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .popular-grid {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+        }
+        @media (max-width: 768px) {
+          .popular-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 480px) {
+          .popular-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .bottom-grid {
+          display: grid;
+          grid-template-columns: 2fr 1fr;
+          gap: 12px;
+        }
+        @media (max-width: 640px) {
+          .bottom-grid { grid-template-columns: 1fr; }
+        }
+
+        .logout-btn {
+          font-family: 'DM Mono', monospace;
+          font-size: 11px;
+          color: #444;
+          background: none;
+          border: 1px solid #1a1a1a;
+          border-radius: 8px;
+          padding: 6px 12px;
+          cursor: pointer;
+          transition: color 0.2s, border-color 0.2s;
+        }
+        .logout-btn:hover { color: #f87171; border-color: rgba(248,113,113,0.3); }
+      `}</style>
+
+      <div className="grid-bg" />
+      <div className="glow" />
+
+      <div style={{ position: 'relative', zIndex: 1, minHeight: '100vh' }}>
+
+        <main style={{ maxWidth: '960px', margin: '0 auto', padding: '52px 24px 80px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
+
+          {/* Greeting */}
+          <div className="fade-up d1">
+            <p className="font-mono-custom" style={{ color: '#4ade80', fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '10px' }}>
+              {greeting()}
+            </p>
+            <h1 className="font-display" style={{ fontSize: '40px', lineHeight: 1.1, color: '#fff', margin: 0 }}>
+              {user?.name ?? 'Investor'}
+            </h1>
+          </div>
+
+          {/* Market strip */}
+          <div className="market-grid fade-up d2">
+            {MARKET.map((m) => (
+              <div key={m.label} className="card" style={{ padding: '14px 16px' }}>
+                <div className="label" style={{ marginBottom: '8px' }}>{m.label}</div>
+                <div className="font-mono-custom" style={{ color: '#fff', fontSize: '15px', fontWeight: 600, marginBottom: '4px' }}>
+                  {m.val}
+                </div>
+                <div className="font-mono-custom" style={{
+                  fontSize: '12px',
+                  color: m.up === true ? '#4ade80' : m.up === false ? '#f87171' : '#555',
+                }}>
+                  {m.chg}
+                </div>
               </div>
-              <div className="font-mono font-semibold text-sm">{m.val}</div>
-              <div
-                className={`font-mono text-xs mt-0.5 ${
-                  m.up === true
-                    ? 'text-green-400'
-                    : m.up === false
-                    ? 'text-red-400'
-                    : 'text-gray-500'
-                }`}
-              >
-                {m.chg}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Search */}
-        <div className="border border-gray-800 rounded-2xl bg-white/[0.03] p-6">
-          <h2 className="font-mono text-[10px] text-gray-600 uppercase tracking-widest mb-4">
-            Search Stocks
-          </h2>
-          <StockSearch
-            onSelect={(stock) => router.push(`/stocks/${stock.symbol.toLowerCase()}`)}
-          />
-        </div>
-
-        {/* Popular Stocks */}
-        <div>
-          <h2 className="font-mono text-[10px] text-gray-600 uppercase tracking-widest mb-4">
-            Popular Stocks
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            {WATCHLIST_SYMBOLS.map((sym) => (
-              <Link
-                key={sym}
-                href={`/stocks/${sym.toLowerCase()}`}
-                className="border border-gray-800 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] hover:border-gray-700 transition-all p-4 flex flex-col items-center justify-center gap-1 group"
-              >
-                <span className="font-bold text-white group-hover:text-green-400 transition-colors">
-                  {sym}
-                </span>
-                <span className="text-gray-600 text-xs">View →</span>
-              </Link>
             ))}
           </div>
-        </div>
 
-        {/* Bottom row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="border border-gray-800 rounded-2xl bg-white/[0.03] p-5 col-span-1 sm:col-span-2">
-            <h3 className="text-sm text-gray-500 mb-2">What would you like to do?</h3>
-            <p className="text-gray-300 text-sm leading-relaxed">
-              Search for any stock ticker to get a full breakdown — financials,
-              analyst ratings, moving averages, and an AI-generated summary.
-            </p>
+          {/* Search */}
+          <div className="card fade-up d3" style={{ padding: '24px' }}>
+            <div className="label" style={{ marginBottom: '16px' }}>Search Stocks</div>
+            <StockSearch
+              onSelect={(stock) => router.push(`/stocks/${stock.symbol.toLowerCase()}`)}
+            />
           </div>
 
-          <div className="border border-gray-800 rounded-2xl bg-white/[0.03] p-5 flex flex-col justify-between">
-            <div className="font-mono text-[10px] text-gray-600 uppercase tracking-widest mb-3">
-              Account
+          {/* Popular */}
+          <div className="fade-up d4">
+            <div className="label" style={{ marginBottom: '14px' }}>Popular Stocks</div>
+            <div className="popular-grid">
+              {WATCHLIST_SYMBOLS.map((sym) => (
+                <Link
+                  key={sym}
+                  href={`/stocks/${sym.toLowerCase()}`}
+                  style={{ textDecoration: 'none' }}
+                >
+                  <div
+                    className="card card-hover"
+                    style={{ padding: '18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                  >
+                    <span style={{ color: '#fff', fontWeight: 700, fontSize: '15px', fontFamily: 'DM Mono, monospace' }}>{sym}</span>
+                    <span style={{ color: '#4ade80', fontSize: '11px', fontFamily: 'DM Mono, monospace' }}>View →</span>
+                  </div>
+                </Link>
+              ))}
             </div>
-            <div>
-              {/* Active badge */}
-              <div className="inline-flex items-center gap-1.5 bg-green-400/[0.08] border border-green-400/20 rounded-md px-2 py-1 mb-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                <span className="font-mono text-[10px] text-green-400 tracking-wider uppercase">Active</span>
+          </div>
+
+          {/* Bottom row */}
+          <div className="bottom-grid fade-up d5">
+            {/* Info card */}
+            <div className="card" style={{ padding: '24px' }}>
+              <div className="label" style={{ marginBottom: '14px' }}>Get started</div>
+              <p className="font-display" style={{ color: '#fff', fontSize: '20px', lineHeight: 1.4, marginBottom: '10px' }}>
+                What would you like to research today?
+              </p>
+              <p style={{ color: '#555', fontSize: '14px', lineHeight: 1.7, margin: 0 }}>
+                Search any ticker above for a full breakdown — financials, analyst ratings,
+                moving averages, and an AI-generated summary.
+              </p>
+            </div>
+
+            {/* Account card */}
+            <div className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div className="label" style={{ marginBottom: '16px' }}>Account</div>
+              <div>
+                <div style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '6px',
+                  background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.2)',
+                  borderRadius: '8px', padding: '5px 10px', marginBottom: '14px',
+                }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4ade80', display: 'inline-block', animation: 'pulse 2s infinite' }} />
+                  <span className="font-mono-custom" style={{ color: '#4ade80', fontSize: '10px', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Active</span>
+                </div>
+                <div style={{ color: '#fff', fontWeight: 600, marginBottom: '4px' }}>{user?.name}</div>
+                <div style={{ color: '#555', fontSize: '13px' }}>{user?.email}</div>
               </div>
-              <div className="text-white font-semibold">{user?.name}</div>
-              <div className="text-gray-500 text-sm">{user?.email}</div>
             </div>
           </div>
-        </div>
 
-      </main>
-    </div>
+        </main>
+      </div>
+    </>
   )
 }

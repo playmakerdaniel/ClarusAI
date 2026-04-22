@@ -7,67 +7,203 @@ import { useRouter } from "next/navigation";
 export default function LoginRoute() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
 
-    const res = await fetch("https://129.146.36.195.sslip.io/api/users/login/", {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/login/`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },   
-      body: JSON.stringify({
-        email,
-        password,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
     });
 
     if (res.ok) {
-      console.log("Login successful");
-
       const data = await res.json();
       localStorage.setItem("access", data.access);
       localStorage.setItem("refresh", data.refresh);
-
       router.push("/dashboard");
-    } 
-    else {
+    } else {
       const err = await res.json();
-      console.error(err);
-      return
+      setError(err?.detail || "Invalid credentials. Please try again.");
+      setLoading(false);
     }
-
-    
   };
 
   return (
-  <div className="flex items-center justify-center font-sans">
-    <main className="bg-white p-4 rounded-md">
-      <h1 className="text-2xl font-bold text-black">Login Route</h1>
-      <form onSubmit={handleSubmit} className="space-y-4 p-4 rounded-md">
-        <label htmlFor="email" className="block m-2 text-black">Email: </label>
-        <input 
-        type="text" 
-        id="email" 
-        name="email" 
-        className="text-black border border-gray-300 rounded-md p-2" value={email} onChange={(e) => setEmail(e.target.value)} required />
+    <>
+      <style>{`
+        body { font-family: 'DM Sans', sans-serif; background: #000; }
+        .font-display { font-family: 'DM Serif Display', serif; }
+        .font-mono-custom { font-family: 'DM Mono', monospace; }
 
-        <label htmlFor="password" className="block m-2 text-black">Password: </label>
-        <input type="password" 
-        id="password" 
-        name="password" 
-        className="text-black border border-gray-300 rounded-md p-2"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)} 
-        required />
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.6s ease forwards; }
+        .delay-1 { animation-delay: 0.05s; opacity: 0; }
+        .delay-2 { animation-delay: 0.15s; opacity: 0; }
+        .delay-3 { animation-delay: 0.25s; opacity: 0; }
+        .delay-4 { animation-delay: 0.35s; opacity: 0; }
+        .delay-5 { animation-delay: 0.45s; opacity: 0; }
 
-        <button type="submit" className="block  text-black border border-gray-300 rounded-md p-2">Submit</button>
-      </form>
-      <Link href="/signup" className="text-blue-500 underline mt-4 block">
-        Don't have an account? SignUp
-      </Link>
-    </main>
-  </div>
+        .input-field {
+          width: 100%;
+          background: rgba(255,255,255,0.03);
+          border: 1px solid #1f1f1f;
+          border-radius: 12px;
+          padding: 12px 16px;
+          color: #fff;
+          font-size: 14px;
+          font-family: 'DM Sans', sans-serif;
+          outline: none;
+          transition: border-color 0.2s, background 0.2s;
+        }
+        .input-field::placeholder { color: #444; }
+        .input-field:focus {
+          border-color: #2d2d2d;
+          background: rgba(255,255,255,0.05);
+        }
+
+        .submit-btn {
+          width: 100%;
+          background: #fff;
+          color: #000;
+          border: none;
+          border-radius: 12px;
+          padding: 13px;
+          font-size: 14px;
+          font-weight: 500;
+          font-family: 'DM Sans', sans-serif;
+          cursor: pointer;
+          transition: background 0.2s, opacity 0.2s;
+        }
+        .submit-btn:hover:not(:disabled) { background: #e8e8e8; }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .grid-bg {
+          position: fixed;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+          background-size: 60px 60px;
+          pointer-events: none;
+        }
+        .glow {
+          position: fixed;
+          top: -200px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 600px;
+          height: 600px;
+          background: radial-gradient(circle, rgba(74,222,128,0.04) 0%, transparent 70%);
+          pointer-events: none;
+        }
+      `}</style>
+
+      <div className="grid-bg" />
+      <div className="glow" />
+
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+        <div style={{ width: '100%', maxWidth: '400px' }}>
+
+          {/* Logo */}
+          <div className="fade-up delay-1" style={{ marginBottom: '40px', textAlign: 'center' }}>
+            <Link href="/" style={{ textDecoration: 'none' }}>
+              <span className="font-display" style={{ fontSize: '24px', color: '#fff' }}>
+                Clarus<span style={{ color: '#4ade80', fontStyle: 'italic' }}>AI</span>
+              </span>
+            </Link>
+          </div>
+
+          {/* Card */}
+          <div
+            className="fade-up delay-2"
+            style={{
+              border: '1px solid #1a1a1a',
+              borderRadius: '20px',
+              background: 'rgba(255,255,255,0.02)',
+              padding: '32px',
+            }}
+          >
+            <div style={{ marginBottom: '28px' }}>
+              <p className="font-mono-custom fade-up delay-2" style={{ color: '#4ade80', fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '10px' }}>
+                Welcome back
+              </p>
+              <h1 className="font-display fade-up delay-3" style={{ color: '#fff', fontSize: '28px', margin: 0 }}>
+                Sign in to Clarus
+              </h1>
+            </div>
+
+            {error && (
+              <div
+                className="font-mono-custom"
+                style={{
+                  background: 'rgba(239,68,68,0.08)',
+                  border: '1px solid rgba(239,68,68,0.2)',
+                  borderRadius: '10px',
+                  padding: '10px 14px',
+                  color: '#f87171',
+                  fontSize: '12px',
+                  marginBottom: '20px',
+                }}
+              >
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="fade-up delay-3">
+                <label style={{ display: 'block', color: '#555', fontSize: '12px', marginBottom: '8px', fontFamily: 'DM Mono, monospace', letterSpacing: '0.05em' }}>
+                  EMAIL
+                </label>
+                <input
+                  type="email"
+                  className="input-field"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="fade-up delay-4">
+                <label style={{ display: 'block', color: '#555', fontSize: '12px', marginBottom: '8px', fontFamily: 'DM Mono, monospace', letterSpacing: '0.05em' }}>
+                  PASSWORD
+                </label>
+                <input
+                  type="password"
+                  className="input-field"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="fade-up delay-5" style={{ paddingTop: '4px' }}>
+                <button type="submit" className="submit-btn" disabled={loading}>
+                  {loading ? 'Signing in...' : 'Sign in →'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Footer link */}
+          <div className="fade-up delay-5" style={{ textAlign: 'center', marginTop: '24px' }}>
+            <Link href="/signup" style={{ color: '#555', fontSize: '13px', textDecoration: 'underline', textUnderlineOffset: '4px', transition: 'color 0.2s' }}>
+              Don't have an account? Sign up
+            </Link>
+          </div>
+
+        </div>
+      </div>
+    </>
   );
 }
