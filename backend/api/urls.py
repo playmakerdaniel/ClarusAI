@@ -32,11 +32,9 @@ urlpatterns = [
     path("stocks/<str:symbol>/update/", views.update_stock_view, name="update_stock"),
     path("stocks/<str:symbol>/delete/", views.delete_stock_view, name="delete_stock"),
 
-    path("stocks/search/", views.search_stock, name="search_stock_db"),
-
 
     # -------------------------
-    # User Auth
+    # Auth
     # -------------------------
     path("users/register/", views.register_user, name="register_user"),
     path("users/login/", EmailTokenObtainPairView.as_view(), name="login_user"),
@@ -49,4 +47,20 @@ urlpatterns = [
     path("users/<uuid:user_id>/", views.get_user, name="get_user"),
     path("users/<uuid:user_id>/update/", views.update_user, name="update_user"),
     path("users/<uuid:user_id>/delete/", views.delete_user, name="delete_user"),
+
+
+    # -------------------------
+    # User Preferences
+    # -------------------------
+    path("users/<uuid:user_id>/preferences/", views.get_preferences, name="get_preferences"),
+    path("users/<uuid:user_id>/preferences/update/", views.update_preferences, name="update_preferences"),
+
+
+    # -------------------------
+    # Watchlist (UserStock)
+    # -------------------------
+    path("users/<uuid:user_id>/watchlist/", views.get_watchlist, name="get_watchlist"),
+    path("users/<uuid:user_id>/watchlist/add/", views.add_to_watchlist, name="add_to_watchlist"),
+    path("users/<uuid:user_id>/watchlist/<str:symbol>/update/", views.update_watchlist_entry, name="update_watchlist_entry"),
+    path("users/<uuid:user_id>/watchlist/<str:symbol>/delete/", views.remove_from_watchlist, name="remove_from_watchlist"),
 ]

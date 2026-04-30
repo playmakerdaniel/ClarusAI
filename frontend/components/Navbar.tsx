@@ -9,7 +9,7 @@ const Navbar = () => {
   const router = useRouter()
   const [email, setEmail] = useState<string | null>(null)
 
-  const isAuthPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/stocks')
+  const isAuthPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/stocks') || pathname?.startsWith('/settings')
 
   useEffect(() => {
     if (!isAuthPage) return

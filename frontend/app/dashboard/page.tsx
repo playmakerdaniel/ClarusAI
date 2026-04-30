@@ -27,6 +27,20 @@ function greeting() {
   return 'Good evening'
 }
 
+// Simple gear icon — no extra dep needed
+function GearIcon() {
+  return (
+    <svg
+      width="14" height="14" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  )
+}
+
 export default function Dashboard() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
@@ -157,6 +171,25 @@ export default function Dashboard() {
           transition: color 0.2s, border-color 0.2s;
         }
         .logout-btn:hover { color: #f87171; border-color: rgba(248,113,113,0.3); }
+
+        .settings-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: #333;
+          background: none;
+          border: 1px solid #1a1a1a;
+          border-radius: 8px;
+          padding: 5px 7px;
+          cursor: pointer;
+          transition: color 0.2s, border-color 0.2s, background 0.2s;
+          text-decoration: none;
+        }
+        .settings-btn:hover {
+          color: #4ade80;
+          border-color: rgba(74,222,128,0.25);
+          background: rgba(74,222,128,0.05);
+        }
       `}</style>
 
       <div className="grid-bg" />
@@ -240,7 +273,14 @@ export default function Dashboard() {
 
             {/* Account card */}
             <div className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <div className="label" style={{ marginBottom: '16px' }}>Account</div>
+              {/* Header row with settings icon */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                <div className="label">Account</div>
+                <Link href="/settings" className="settings-btn" title="Preferences">
+                  <GearIcon />
+                </Link>
+              </div>
+
               <div>
                 <div style={{
                   display: 'inline-flex', alignItems: 'center', gap: '6px',
