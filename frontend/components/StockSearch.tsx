@@ -2,6 +2,22 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 
+// Highlights portions of text that match the current search query
+function highlight(text: string, query: string) {
+  if (!query) return text
+
+  const regex = new RegExp(`(${query})`, 'gi')
+  return text.split(regex).map((part, i) =>
+    part.toLowerCase() === query.toLowerCase() ? (
+      <span key={i} className="text-white font-semibold">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  )
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type StockResult = {
@@ -46,11 +62,18 @@ const MOCK_STOCKS: StockResult[] = [
 
 function filterMockStocks(query: string): StockResult[] {
   const q = query.toLowerCase()
-  return MOCK_STOCKS.filter(
-    (s) =>
-      s.symbol.toLowerCase().includes(q) ||
-      s.name.toLowerCase().includes(q),
-  )
+  return MOCK_STOCKS
+  .map((s) => {
+    let score = 0
+
+    if (s.symbol.toLowerCase().startsWith(q)) score += 3
+    if (s.symbol.toLowerCase().includes(q)) score += 2
+    if (s.name.toLowerCase().includes(q)) score += 1
+
+    return { ...s, matchScore: score }
+  })
+  .filter((s) => s.matchScore > 0)
+  .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0))
 }
 
 // ─── Environment ──────────────────────────────────────────────────────────────
